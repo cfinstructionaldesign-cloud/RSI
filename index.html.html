@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Understanding RSI: An Interactive Guide</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e40af', // blue-800
+                        secondary: '#3b82f6', // blue-500
+                        accent: '#f59e0b', // amber-500
+                        background: '#f8fafc', // slate-50
+                        surface: '#ffffff',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #334155; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // SVG Icons
+        const IconBook = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
+        const IconCheckCircle = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>;
+        const IconAlert = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>;
+        const IconLightbulb = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.9 1.2 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>;
+        const IconCalculator = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16.01" y2="14"></line><line x1="16" y1="18" x2="16.01" y2="18"></line><line x1="12" y1="14" x2="12.01" y2="14"></line><line x1="12" y1="18" x2="12.01" y2="18"></line><line x1="8" y1="14" x2="8.01" y2="14"></line><line x1="8" y1="18" x2="8.01" y2="18"></line></svg>;
+        const IconClock = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('guide');
+
+            return (
+                <div className="min-h-screen flex flex-col">
+                    {/* Header */}
+                    <header className="bg-primary text-white shadow-md py-6">
+                        <div className="max-w-5xl mx-auto px-4 md:px-6">
+                            <h1 className="text-3xl font-bold flex items-center gap-3">
+                                <IconBook />
+                                Demystifying RSI
+                            </h1>
+                            <p className="mt-2 text-blue-100 text-lg">
+                                Your interactive guide to Regular and Substantive Interaction in Distance Education.
+                            </p>
+                        </div>
+                    </header>
+
+                    {/* Navigation */}
+                    <div className="bg-white border-b border-gray-200 sticky top-0 z-10">
+                        <div className="max-w-5xl mx-auto px-4 md:px-6 flex overflow-x-auto">
+                            <button 
+                                onClick={() => setActiveTab('guide')}
+                                className={`px-6 py-4 font-semibold whitespace-nowrap transition-colors border-b-4 ${activeTab === 'guide' ? 'border-secondary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+                            >
+                                1. What is RSI?
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('scenarios')}
+                                className={`px-6 py-4 font-semibold whitespace-nowrap transition-colors border-b-4 ${activeTab === 'scenarios' ? 'border-secondary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+                            >
+                                2. Scenario Tester
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('checklist')}
+                                className={`px-6 py-4 font-semibold whitespace-nowrap transition-colors border-b-4 ${activeTab === 'checklist' ? 'border-secondary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+                            >
+                                3. Course Checklist
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('calculator')}
+                                className={`px-6 py-4 font-semibold whitespace-nowrap transition-colors border-b-4 ${activeTab === 'calculator' ? 'border-secondary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
+                            >
+                                4. Office Hours Calculator
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Main Content Area */}
+                    <main className="flex-grow max-w-5xl mx-auto w-full px-4 md:px-6 py-8">
+                        {activeTab === 'guide' && <GuideSection />}
+                        {activeTab === 'scenarios' && <ScenariosSection />}
+                        {activeTab === 'checklist' && <ChecklistSection />}
+                        {activeTab === 'calculator' && <CalculatorSection />}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-gray-800 text-gray-300 py-6 text-center text-sm mt-auto">
+                        <p>Instructional Design & Quality Standards</p>
+                        <p className="mt-1 opacity-75">Ensuring high-quality, engaging distance education for all students.</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const GuideSection = () => {
+            return (
+                <div className="fade-in space-y-8">
+                    <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
+                        <h2 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <IconAlert /> The Core Issue
+                        </h2>
+                        <p className="text-gray-600 mb-4 leading-relaxed">
+                            <strong>Why does RSI matter?</strong> Regular and Substantive Interaction (RSI) is the primary differentiator between a <em>distance education course</em> and a <em>correspondence course</em>. 
+                        </p>
+                        <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded-r">
+                            <p className="text-red-800 font-medium">
+                                ⚠️ Distance education is eligible for Title IV federal financial aid; correspondence courses are not. Courses that do not meet RSI standards risk student funding and fail Quality reviews.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section className="grid md:grid-cols-2 gap-6">
+                        {/* Regular */}
+                        <div className="bg-white rounded-xl shadow-sm border border-blue-100 p-6 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-bl-full -z-10"></div>
+                            <h3 className="text-xl font-bold text-primary mb-3">What makes it "Regular"?</h3>
+                            <ul className="space-y-3 text-gray-600">
+                                <li className="flex gap-2"><span className="text-secondary">✓</span> <strong>Predictable schedule:</strong> It establishes a structure for students (e.g., office hours are listed and held consistently).</li>
+                                <li className="flex gap-2"><span className="text-secondary">✓</span> <strong>Communicated expectations:</strong> The syllabus clearly states expected response times for inquiries and grading.</li>
+                                <li className="flex gap-2"><span className="text-secondary">✓</span> <strong>Proactive monitoring:</strong> The instructor actively monitors student engagement and initiates contact when a student falls behind.</li>
+                            </ul>
+                        </div>
+
+                        {/* Substantive */}
+                        <div className="bg-white rounded-xl shadow-sm border border-amber-100 p-6 relative overflow-hidden">
+                            <div className="absolute top-0 right-0 w-24 h-24 bg-amber-50 rounded-bl-full -z-10"></div>
+                            <h3 className="text-xl font-bold text-accent mb-3">What makes it "Substantive"?</h3>
+                            <ul className="space-y-3 text-gray-600">
+                                <li className="flex gap-2"><span className="text-accent">✓</span> <strong>Direct Instruction:</strong> Providing announcements, lectures, or summaries related to the academic material.</li>
+                                <li className="flex gap-2"><span className="text-accent">✓</span> <strong>Detailed Feedback:</strong> Leaving specific comments on assignments detailing <em>how</em> the student excelled or <em>how</em> they can improve (not just "Good job!").</li>
+                                <li className="flex gap-2"><span className="text-accent">✓</span> <strong>Facilitation:</strong> Moderating discussions and actively participating by asking probing questions to expand the conversation.</li>
+                            </ul>
+                        </div>
+                    </section>
+                    
+                    <section className="bg-slate-800 text-white rounded-xl p-6 md:p-8">
+                        <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
+                            <IconLightbulb /> The Golden Rule of RSI
+                        </h3>
+                        <p className="text-lg text-slate-300">
+                            <strong>"Instructor engagement is key."</strong> You need at least <strong>two types</strong> of substantive interactions per week. Most importantly, the instructor must <em>initiate</em> the interaction, rather than simply waiting for students to reach out.
+                        </p>
+                    </section>
+                </div>
+            );
+        };
+
+        const ScenariosSection = () => {
+            const scenarios = [
+                {
+                    id: 1,
+                    text: "A student submits an essay. You grade it and leave the following comment in the gradebook: 'Great Work! You really hit the nail on the head.'",
+                    isRSI: false,
+                    explanation: "This is NOT substantive. While validation is vital, feedback must be descriptive. You need to detail exactly *what* areas they excelled in, or *how* they need to improve on future assignments."
+                },
+                {
+                    id: 2,
+                    text: "You post a weekly Monday announcement. It reminds students that Quiz 3 is due on Friday and wishes them a good week.",
+                    isRSI: false,
+                    explanation: "This is administrative, not substantive. To make an announcement substantive, use it to review a difficult concept from last week, or introduce the academic themes of the upcoming module."
+                },
+                {
+                    id: 3,
+                    text: "During week 4, you notice three students haven't logged in for 5 days. You proactively email them to ask if they are struggling with the material and offer a brief 1-on-1 review session.",
+                    isRSI: true,
+                    explanation: "Yes! Proactively monitoring student engagement and initiating contact based on that monitoring is a core requirement of RSI."
+                },
+                {
+                    id: 4,
+                    text: "You set up a required discussion board where students must post once and reply to two peers. You read the posts to grade them at the end of the week, but do not post anything yourself.",
+                    isRSI: false,
+                    explanation: "Interaction must be with the *instructor*. For a discussion board to count as RSI, the instructor must actively moderate it—guiding the conversation, correcting misconceptions, or asking probing questions."
+                },
+                {
+                    id: 5,
+                    text: "Every Thursday evening, you host an optional 1-hour live online session where you do a deep dive into the week's reading and answer student questions.",
+                    isRSI: true,
+                    explanation: "Yes! This provides direct instruction and is a scheduled, predictable opportunity for interaction."
+                }
+            ];
+
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [selectedAnswer, setSelectedAnswer] = useState(null);
+
+            const handleAnswer = (answer) => {
+                setSelectedAnswer(answer);
+            };
+
+            const nextScenario = () => {
+                setSelectedAnswer(null);
+                if (currentIdx < scenarios.length - 1) {
+                    setCurrentIdx(currentIdx + 1);
+                } else {
+                    setCurrentIdx(0); // Reset for demo purposes
+                }
+            };
+
+            const scenario = scenarios[currentIdx];
+            const isCorrect = selectedAnswer === scenario.isRSI;
+
+            return (
+                <div className="fade-in max-w-3xl mx-auto">
+                    <div className="text-center mb-8">
+                        <h2 className="text-3xl font-bold text-gray-800">Test Your Knowledge</h2>
+                        <p className="text-gray-500 mt-2">Read the scenario below and decide: Is this an example of Regular and Substantive Interaction?</p>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                        <div className="bg-slate-50 border-b border-gray-100 p-4 flex justify-between items-center">
+                            <span className="font-semibold text-gray-500 uppercase tracking-wider text-sm">Scenario {currentIdx + 1} of {scenarios.length}</span>
+                        </div>
+                        
+                        <div className="p-8">
+                            <p className="text-xl text-gray-800 leading-relaxed mb-8">"{scenario.text}"</p>
+
+                            {selectedAnswer === null ? (
+                                <div className="grid grid-cols-2 gap-4">
+                                    <button 
+                                        onClick={() => handleAnswer(true)}
+                                        className="py-4 px-6 rounded-xl border-2 border-green-500 text-green-700 font-bold text-lg hover:bg-green-50 transition-colors flex items-center justify-center gap-2"
+                                    >
+                                        👍 Yes, this is RSI
+                                    </button>
+                                    <button 
+                                        onClick={() => handleAnswer(false)}
+                                        className="py-4 px-6 rounded-xl border-2 border-red-500 text-red-700 font-bold text-lg hover:bg-red-50 transition-colors flex items-center justify-center gap-2"
+                                    >
+                                        👎 No, it's not
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className={`p-6 rounded-xl border-2 fade-in ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                                    <h4 className={`text-xl font-bold mb-2 flex items-center gap-2 ${isCorrect ? 'text-green-700' : 'text-red-700'}`}>
+                                        {isCorrect ? <IconCheckCircle /> : <IconAlert />}
+                                        {isCorrect ? "Correct!" : "Not quite."}
+                                    </h4>
+                                    <p className="text-gray-700 text-lg mb-6">{scenario.explanation}</p>
+                                    <button 
+                                        onClick={nextScenario}
+                                        className="bg-gray-800 text-white font-semibold py-3 px-6 rounded-lg hover:bg-gray-700 transition-colors w-full"
+                                    >
+                                        {currentIdx < scenarios.length - 1 ? "Next Scenario" : "Start Over"}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ChecklistSection = () => {
+            const checklistItems = [
+                { id: 'c1', category: 'Syllabus & Setup', text: 'My syllabus explicitly states my expected response times for emails/messages.' },
+                { id: 'c2', category: 'Syllabus & Setup', text: 'My syllabus outlines when grades and feedback will be posted after assignment due dates.' },
+                { id: 'c3', category: 'Interaction Design', text: 'I have planned at least two (2) distinct types of substantive interaction for every single week of the course.' },
+                { id: 'c4', category: 'Interaction Design', text: 'I initiate interactions regularly, rather than relying solely on students to contact me first.' },
+                { id: 'c5', category: 'Instruction & Feedback', text: 'When I give feedback on assignments, it is individualized and details specifically how the student can improve.' },
+                { id: 'c6', category: 'Instruction & Feedback', text: 'My weekly announcements contain direct instruction, academic summaries, or context, rather than just administrative due dates.' },
+                { id: 'c7', category: 'Monitoring', text: 'I have a plan in place to actively monitor student progress and proactively reach out to those who are falling behind or not logging in.' }
+            ];
+
+            const [checkedItems, setCheckedItems] = useState({});
+
+            const toggleCheck = (id) => {
+                setCheckedItems(prev => ({ ...prev, [id]: !prev[id] }));
+            };
+
+            const progress = Math.round((Object.values(checkedItems).filter(Boolean).length / checklistItems.length) * 100);
+
+            return (
+                <div className="fade-in max-w-4xl mx-auto">
+                    <div className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                        <div>
+                            <h2 className="text-3xl font-bold text-gray-800">Course RSI Self-Check</h2>
+                            <p className="text-gray-500 mt-2">Use this checklist before submitting your course for a Quality review.</p>
+                        </div>
+                        <div className="bg-white px-6 py-3 rounded-xl shadow-sm border border-gray-200 text-center min-w-[150px]">
+                            <span className="block text-sm text-gray-500 font-semibold mb-1">COMPLIANCE SCORE</span>
+                            <span className={`text-3xl font-bold ${progress === 100 ? 'text-green-500' : 'text-secondary'}`}>{progress}%</span>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        {checklistItems.map((item, index) => {
+                            const isChecked = !!checkedItems[item.id];
+                            const showCategoryHeader = index === 0 || checklistItems[index - 1].category !== item.category;
+                            
+                            return (
+                                <React.Fragment key={item.id}>
+                                    {showCategoryHeader && (
+                                        <div className="bg-slate-50 border-y border-gray-200 px-6 py-3">
+                                            <h3 className="font-bold text-slate-700 uppercase tracking-wider text-sm">{item.category}</h3>
+                                        </div>
+                                    )}
+                                    <label className={`flex items-start gap-4 p-6 cursor-pointer transition-colors hover:bg-blue-50 border-b border-gray-100 last:border-0 ${isChecked ? 'bg-blue-50/50' : ''}`}>
+                                        <div className="relative flex items-center mt-1">
+                                            <input 
+                                                type="checkbox" 
+                                                className="peer w-6 h-6 opacity-0 absolute cursor-pointer"
+                                                checked={isChecked}
+                                                onChange={() => toggleCheck(item.id)}
+                                            />
+                                            <div className={`w-6 h-6 border-2 rounded flex items-center justify-center transition-colors ${isChecked ? 'bg-secondary border-secondary text-white' : 'border-gray-300 text-transparent bg-white'}`}>
+                                                <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                                                    <path d="M0 11l2-2 5 5L18 3l2 2L7 18z"/>
+                                                </svg>
+                                            </div>
+                                        </div>
+                                        <span className={`text-lg transition-colors ${isChecked ? 'text-gray-500' : 'text-gray-800'}`}>
+                                            {item.text}
+                                        </span>
+                                    </label>
+                                </React.Fragment>
+                            );
+                        })}
+                    </div>
+                </div>
+            );
+        };
+
+        const CalculatorSection = () => {
+            const [modality, setModality] = useState('online');
+            const [credits, setCredits] = useState(3);
+            const [termLength, setTermLength] = useState(16);
+
+            // --- FORMULA ---
+            // Adjust these multipliers based on CF's exact policy if needed!
+            // Baseline assumes a standard 16-week semester.
+            const onlineMultiplier = 0.5; // Example: 0.5 hours per credit for 16 weeks
+            const hybridMultiplier = 0.25; // Example: 0.25 hours per credit for 16 weeks
+            
+            // Calculate base hours for a 16-week term
+            let baseHours = modality === 'online' ? credits * onlineMultiplier : credits * hybridMultiplier;
+            
+            // Adjust for condensed terms (shorter term = more hours per week)
+            let calculatedHours = baseHours * (16 / termLength);
+            
+            // Format to 1 or 2 decimal places to keep it clean (e.g., 1.5 or 1.33)
+            const formattedHours = calculatedHours % 1 === 0 ? calculatedHours : calculatedHours.toFixed(2).replace(/\.?0+$/, '');
+
+            return (
+                <div className="fade-in max-w-4xl mx-auto">
+                    <div className="text-center mb-8">
+                        <h2 className="text-3xl font-bold text-gray-800 flex items-center justify-center gap-3">
+                            <IconCalculator /> Office Hours Calculator
+                        </h2>
+                        <p className="text-gray-500 mt-2">Calculate the required virtual office hours for your course based on modality, credits, and term length.</p>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                        <div className="p-8">
+                            
+                            {/* Inputs */}
+                            <div className="space-y-8">
+                                <div>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">1. Course Modality</label>
+                                    <div className="grid grid-cols-2 gap-4 max-w-md">
+                                        <button 
+                                            onClick={() => setModality('online')}
+                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${modality === 'online' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            Fully Online
+                                        </button>
+                                        <button 
+                                            onClick={() => setModality('hybrid')}
+                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${modality === 'hybrid' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            Hybrid
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">2. Course Credit Hours</label>
+                                    <div className="flex gap-2 flex-wrap">
+                                        {[1, 2, 3, 4, 5, 6].map(num => (
+                                            <button
+                                                key={num}
+                                                onClick={() => setCredits(num)}
+                                                className={`w-12 h-12 rounded-lg border-2 font-bold text-lg transition-colors flex items-center justify-center ${credits === num ? 'border-accent bg-amber-50 text-accent' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                            >
+                                                {num}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">3. Term Length</label>
+                                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                        <button 
+                                            onClick={() => setTermLength(16)}
+                                            className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 16 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            <span className="font-bold text-lg">16-Week</span>
+                                            <span className="text-xs font-medium opacity-75">Spring/Fall Full</span>
+                                        </button>
+                                        <button 
+                                            onClick={() => setTermLength(12)}
+                                            className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 12 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            <span className="font-bold text-lg">12-Week</span>
+                                            <span className="text-xs font-medium opacity-75">Summer Full</span>
+                                        </button>
+                                        <button 
+                                            onClick={() => setTermLength(8)}
+                                            className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 8 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            <span className="font-bold text-lg">8-Week</span>
+                                            <span className="text-xs font-medium opacity-75">Spring/Fall Mini</span>
+                                        </button>
+                                        <button 
+                                            onClick={() => setTermLength(6)}
+                                            className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 6 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            <span className="font-bold text-lg">6-Week</span>
+                                            <span className="text-xs font-medium opacity-75">Summer Mini</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr className="my-8 border-gray-100" />
+
+                            {/* Result */}
+                            <div className="bg-slate-50 rounded-xl border border-gray-200 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+                                <div>
+                                    <h3 className="text-xl font-bold text-gray-800">Required Virtual Office Hours</h3>
+                                    <p className="text-gray-500 text-sm mt-1">Based on a {credits}-credit {modality === 'online' ? 'fully online' : 'hybrid'} course over {termLength} weeks.</p>
+                                </div>
+                                <div className="flex items-center gap-2 text-primary">
+                                    <IconClock />
+                                    <span className="text-5xl font-black">{formattedHours}</span>
+                                    <span className="text-xl font-bold mt-2">hrs/week</span>
+                                </div>
+                            </div>
+                            
+                            <div className="mt-4 text-xs text-gray-400 text-center">
+                                *Note: Values are calculated based on standard 16-week base multipliers scaled for term length. Verify with your department's specific guidelines.
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
