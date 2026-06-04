@@ -36,7 +36,7 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState } = React;
+        const { useState, useEffect } = React;
 
         // SVG Icons
         const IconBook = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>;
@@ -45,6 +45,7 @@
         const IconLightbulb = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.9 1.2 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>;
         const IconCalculator = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="16" y1="14" x2="16.01" y2="14"></line><line x1="16" y1="18" x2="16.01" y2="18"></line><line x1="12" y1="14" x2="12.01" y2="14"></line><line x1="12" y1="18" x2="12.01" y2="18"></line><line x1="8" y1="14" x2="8.01" y2="14"></line><line x1="8" y1="18" x2="8.01" y2="18"></line></svg>;
         const IconClock = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>;
+        const IconList = () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>;
 
         const App = () => {
             const [activeTab, setActiveTab] = useState('guide');
@@ -151,6 +152,38 @@
                             </ul>
                         </div>
                     </section>
+
+                    <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 md:p-8">
+                        <h2 className="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <IconList /> The 5 Types of Substantive Interaction
+                        </h2>
+                        <p className="text-gray-600 mb-6 leading-relaxed">
+                            Federal regulations clearly define what counts as a "substantive" interaction. To meet compliance, your interactions must fall into at least one of these five categories. You must engage in at least <strong>two types</strong> of these interactions every single week.
+                        </p>
+                        
+                        <div className="grid md:grid-cols-2 gap-4">
+                            <div className="p-5 border border-slate-200 bg-slate-50 rounded-xl hover:border-secondary hover:shadow-md transition-all">
+                                <h4 className="font-bold text-lg text-primary mb-2">1. Direct Instruction</h4>
+                                <p className="text-sm text-gray-600">Delivering academic content. This includes hosting live virtual lectures, providing recorded mini-lectures, or posting highly detailed, weekly announcements that introduce or summarize core academic concepts.</p>
+                            </div>
+                            <div className="p-5 border border-slate-200 bg-slate-50 rounded-xl hover:border-secondary hover:shadow-md transition-all">
+                                <h4 className="font-bold text-lg text-primary mb-2">2. Assessing & Feedback</h4>
+                                <p className="text-sm text-gray-600">Providing individualized, descriptive feedback on student coursework. This means using rubrics effectively, offering specific guidance on how a student can improve, or recording video feedback. A simple "Good job!" or auto-graded quiz does not count.</p>
+                            </div>
+                            <div className="p-5 border border-slate-200 bg-slate-50 rounded-xl hover:border-secondary hover:shadow-md transition-all">
+                                <h4 className="font-bold text-lg text-primary mb-2">3. Facilitating Discussions</h4>
+                                <p className="text-sm text-gray-600">Actively participating in course discussions. Instructors must moderate the board, guide the conversation, correct misconceptions, and ask probing questions to expand student thinking.</p>
+                            </div>
+                            <div className="p-5 border border-slate-200 bg-slate-50 rounded-xl hover:border-secondary hover:shadow-md transition-all">
+                                <h4 className="font-bold text-lg text-primary mb-2">4. Answering Questions</h4>
+                                <p className="text-sm text-gray-600">Providing specific information or responding to student questions about the academic content of the course. This usually happens during scheduled virtual office hours, via email, or in a dedicated "Ask the Instructor" Q&A forum.</p>
+                            </div>
+                            <div className="p-5 border border-slate-200 bg-slate-50 rounded-xl md:col-span-2 hover:border-secondary hover:shadow-md transition-all">
+                                <h4 className="font-bold text-lg text-primary mb-2">5. Other Approved Activities</h4>
+                                <p className="text-sm text-gray-600">Any other instructional activities approved by the institution's or program's accrediting agency. (If you aren't sure if your specific activity falls under this, stick to the first four!)</p>
+                            </div>
+                        </div>
+                    </section>
                     
                     <section className="bg-slate-800 text-white rounded-xl p-6 md:p-8">
                         <h3 className="text-xl font-bold mb-4 flex items-center gap-2">
@@ -163,8 +196,6 @@
                 </div>
             );
         };
-
-        const { useEffect } = React;
 
         const ScenariosSection = () => {
             const allScenarios = [
