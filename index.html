@@ -164,42 +164,51 @@
             );
         };
 
+        const { useEffect } = React;
+
         const ScenariosSection = () => {
-            const scenarios = [
-                {
-                    id: 1,
-                    text: "A student submits an essay. You grade it and leave the following comment in the gradebook: 'Great Work! You really hit the nail on the head.'",
-                    isRSI: false,
-                    explanation: "This is NOT substantive. While validation is vital, feedback must be descriptive. You need to detail exactly *what* areas they excelled in, or *how* they need to improve on future assignments."
-                },
-                {
-                    id: 2,
-                    text: "You post a weekly Monday announcement. It reminds students that Quiz 3 is due on Friday and wishes them a good week.",
-                    isRSI: false,
-                    explanation: "This is administrative, not substantive. To make an announcement substantive, use it to review a difficult concept from last week, or introduce the academic themes of the upcoming module."
-                },
-                {
-                    id: 3,
-                    text: "During week 4, you notice three students haven't logged in for 5 days. You proactively email them to ask if they are struggling with the material and offer a brief 1-on-1 review session.",
-                    isRSI: true,
-                    explanation: "Yes! Proactively monitoring student engagement and initiating contact based on that monitoring is a core requirement of RSI."
-                },
-                {
-                    id: 4,
-                    text: "You set up a required discussion board where students must post once and reply to two peers. You read the posts to grade them at the end of the week, but do not post anything yourself.",
-                    isRSI: false,
-                    explanation: "Interaction must be with the *instructor*. For a discussion board to count as RSI, the instructor must actively moderate it—guiding the conversation, correcting misconceptions, or asking probing questions."
-                },
-                {
-                    id: 5,
-                    text: "Every Thursday evening, you host an optional 1-hour live online session where you do a deep dive into the week's reading and answer student questions.",
-                    isRSI: true,
-                    explanation: "Yes! This provides direct instruction and is a scheduled, predictable opportunity for interaction."
-                }
+            const allScenarios = [
+                { id: 1, text: "A student submits an essay. You leave the comment: 'Great Work! You really hit the nail on the head.'", isRSI: false, explanation: "This is NOT substantive. While validation is vital, feedback must be descriptive. You need to detail exactly *what* areas they excelled in, or *how* they need to improve." },
+                { id: 2, text: "You post a Monday announcement reminding students Quiz 3 is due Friday.", isRSI: false, explanation: "This is administrative, not substantive. Announcements must include direct instruction, academic summaries, or context to count as RSI." },
+                { id: 3, text: "You notice three students haven't logged in for 5 days. You proactively email them to ask if they are struggling with the material and offer a review session.", isRSI: true, explanation: "Yes! Proactively monitoring student engagement and initiating contact based on that monitoring is a core requirement of RSI." },
+                { id: 4, text: "You set up a required discussion board and read the posts to grade them, but do not post anything yourself.", isRSI: false, explanation: "Interaction must be with the *instructor*. You must actively moderate the board—guiding conversation, correcting misconceptions, or asking probing questions." },
+                { id: 5, text: "Every Thursday evening, you host an optional live online session to dive into the week's reading.", isRSI: true, explanation: "Yes! This provides direct instruction and is a scheduled, predictable opportunity for interaction." },
+                { id: 6, text: "You use your LMS to automatically grade multiple-choice quizzes, providing no additional custom feedback.", isRSI: false, explanation: "Auto-grading is correspondence-style learning. To make it RSI, you must follow up by addressing common errors in an announcement or providing personalized feedback." },
+                { id: 7, text: "You post a weekly video where you summarize the previous week's complex topics based on common student errors.", isRSI: true, explanation: "Yes! This is highly substantive direct instruction tailored to the students' actual performance." },
+                { id: 8, text: "You respond to student emails within 24 hours, but rarely initiate communication yourself.", isRSI: false, explanation: "RSI requires the interaction to be *instructor-initiated*. Only responding to student inquiries does not meet the federal definition." },
+                { id: 9, text: "You provide a detailed rubric for an assignment with specific, individualized comments on how the student can improve.", isRSI: true, explanation: "Yes! Individualized, constructive feedback is one of the strongest forms of substantive interaction." },
+                { id: 10, text: "You upload publisher-provided PowerPoints and tell students to read Chapters 1-3.", isRSI: false, explanation: "Simply providing publisher content is not interaction. The instructor must add their own context, lecture, or moderation." },
+                { id: 11, text: "You participate in the Week 1 'Introduce Yourself' forum, but do not post in subsequent academic forums.", isRSI: false, explanation: "Interaction must be *regular* throughout the entire term and *academic* in nature. A week 1 intro does not carry the course." },
+                { id: 12, text: "You jump into a student discussion forum to correct a major misconception about the reading.", isRSI: true, explanation: "Yes! This is active facilitation and direct instruction." },
+                { id: 13, text: "You send an automated 'Happy Birthday' email to students.", isRSI: false, explanation: "While nice, this is not academic or substantive in nature." },
+                { id: 14, text: "After an exam, you post an announcement reviewing the three most commonly missed questions.", isRSI: true, explanation: "Yes! This is providing direct instruction and assessment feedback to the class." },
+                { id: 15, text: "You schedule virtual office hours in your syllabus and are present in the virtual room, even if no one shows up.", isRSI: true, explanation: "Yes! Providing the *predictable, scheduled opportunity* meets the requirement, even if students choose not to attend." },
+                { id: 16, text: "You assign students into groups for a project and require them to peer-evaluate each other, with no instructor review.", isRSI: false, explanation: "Student-to-student interaction is great, but RSI specifically requires *instructor-to-student* interaction." },
+                { id: 17, text: "You send a personalized email to students who failed the midterm, outlining a custom study plan.", isRSI: true, explanation: "Yes! This is proactive monitoring and substantive academic support." },
+                { id: 18, text: "You post a reminder to buy the required software access code.", isRSI: false, explanation: "This is purely administrative. It does not contribute to the academic content of the course." },
+                { id: 19, text: "You provide an audio recording of yourself reading the syllabus aloud.", isRSI: false, explanation: "The syllabus is administrative. A recording of it does not count as direct academic instruction." },
+                { id: 20, text: "You share an article related to the week's topic and ask an open-ended question to spark debate in an announcement.", isRSI: true, explanation: "Yes! This is instructor-initiated direct instruction and facilitation." },
+                { id: 21, text: "You use an AI chatbot to answer all course-related questions so you don't have to.", isRSI: false, explanation: "Interaction must be with the *instructor* who meets the accrediting agency's requirements for instruction, not a bot." },
+                { id: 22, text: "You offer a 1-on-1 virtual meeting to help a student brainstorm their final paper topic.", isRSI: true, explanation: "Yes! Providing personalized academic guidance is highly substantive." },
+                { id: 23, text: "You open the new module every Monday morning but send no accompanying message or instruction.", isRSI: false, explanation: "Simply unlocking content is a correspondence course feature. You must actively engage students with the content." },
+                { id: 24, text: "You leave a comment on a student's code assignment explaining exactly why it failed to compile and how to fix it.", isRSI: true, explanation: "Yes! This is specific, individualized feedback that helps the student improve." },
+                { id: 25, text: "You wait for students to ask questions about the final project instead of providing a guided overview.", isRSI: false, explanation: "Interactions must be instructor-initiated. Do not wait for students to come to you." },
+                { id: 26, text: "You send a weekly wrap-up email that connects the week's learning objectives to real-world current events.", isRSI: true, explanation: "Yes! This provides academic context and direct instruction." },
+                { id: 27, text: "You provide generic feedback like 'Needs improvement' without explaining how.", isRSI: false, explanation: "Feedback must be descriptive. The student needs to know exactly what steps to take to do better next time." },
+                { id: 28, text: "You host a live, synchronous guest speaker session and facilitate a Q&A between the speaker and the students.", isRSI: true, explanation: "Yes! As long as you (the instructor) are actively facilitating the academic discussion." },
+                { id: 29, text: "You provide an automated welcome email that triggers as soon as a student enrolls.", isRSI: false, explanation: "Automated, non-academic emails do not count toward substantive interaction." },
+                { id: 30, text: "You review the analytics in your LMS and proactively contact students whose grades are dropping.", isRSI: true, explanation: "Yes! This is the definition of proactive monitoring and intervention." }
             ];
 
+            const [scenarios, setScenarios] = useState([]);
             const [currentIdx, setCurrentIdx] = useState(0);
             const [selectedAnswer, setSelectedAnswer] = useState(null);
+
+            useEffect(() => {
+                // Shuffle the questions array on page load
+                const shuffled = [...allScenarios].sort(() => 0.5 - Math.random());
+                setScenarios(shuffled);
+            }, []);
 
             const handleAnswer = (answer) => {
                 setSelectedAnswer(answer);
@@ -210,9 +219,14 @@
                 if (currentIdx < scenarios.length - 1) {
                     setCurrentIdx(currentIdx + 1);
                 } else {
-                    setCurrentIdx(0); // Reset for demo purposes
+                    // Reshuffle and start over if they hit all 30
+                    const reshuffled = [...allScenarios].sort(() => 0.5 - Math.random());
+                    setScenarios(reshuffled);
+                    setCurrentIdx(0); 
                 }
             };
+
+            if (scenarios.length === 0) return <div className="text-center py-10">Loading scenarios...</div>;
 
             const scenario = scenarios[currentIdx];
             const isCorrect = selectedAnswer === scenario.isRSI;
@@ -339,23 +353,35 @@
         };
 
         const CalculatorSection = () => {
+            const [instructorType, setInstructorType] = useState('adjunct');
             const [modality, setModality] = useState('online');
             const [credits, setCredits] = useState(3);
             const [termLength, setTermLength] = useState(16);
 
-            // --- FORMULA ---
-            // Adjust these multipliers based on CF's exact policy if needed!
-            // Baseline assumes a standard 16-week semester.
-            const onlineMultiplier = 0.5; // Example: 0.5 hours per credit for 16 weeks
-            const hybridMultiplier = 0.25; // Example: 0.25 hours per credit for 16 weeks
+            // --- FORMULAS ---
+            // Based on CF "Faculty Office Hour Standards and Requirements"
+            // Full-time: 2 virtual office hours per week for a 3-credit online course (2/3 per credit).
+            // Adjunct: 1 virtual office hour per week for a 3-credit online course (1/3 per credit).
+            const multipliers = {
+                adjunct: {
+                    online: 1 / 3,   
+                    hybrid: 0.5 / 3  // Assuming hybrid is half the virtual requirement of online
+                },
+                fulltime: {
+                    online: 2 / 3,   
+                    hybrid: 1 / 3    // Assuming hybrid is half the virtual requirement of online
+                }
+            };
             
-            // Calculate base hours for a 16-week term
-            let baseHours = modality === 'online' ? credits * onlineMultiplier : credits * hybridMultiplier;
+            // Calculate base hours for a 16-week term based on selections
+            let baseHours = modality === 'online' 
+                ? credits * multipliers[instructorType].online 
+                : credits * multipliers[instructorType].hybrid;
             
             // Adjust for condensed terms (shorter term = more hours per week)
             let calculatedHours = baseHours * (16 / termLength);
             
-            // Format to 1 or 2 decimal places to keep it clean (e.g., 1.5 or 1.33)
+            // Format to max 2 decimal places to keep it clean (e.g., 1.33 or 2.67)
             const formattedHours = calculatedHours % 1 === 0 ? calculatedHours : calculatedHours.toFixed(2).replace(/\.?0+$/, '');
 
             return (
@@ -364,7 +390,7 @@
                         <h2 className="text-3xl font-bold text-gray-800 flex items-center justify-center gap-3">
                             <IconCalculator /> Office Hours Calculator
                         </h2>
-                        <p className="text-gray-500 mt-2">Calculate the required virtual office hours for your course based on modality, credits, and term length.</p>
+                        <p className="text-gray-500 mt-2">Calculate the required virtual office hours for your course based on status, modality, credits, and term length.</p>
                     </div>
 
                     <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
@@ -373,7 +399,25 @@
                             {/* Inputs */}
                             <div className="space-y-8">
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">1. Course Modality</label>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">1. Instructor Status</label>
+                                    <div className="grid grid-cols-2 gap-4 max-w-md">
+                                        <button 
+                                            onClick={() => setInstructorType('adjunct')}
+                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${instructorType === 'adjunct' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            Adjunct
+                                        </button>
+                                        <button 
+                                            onClick={() => setInstructorType('fulltime')}
+                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${instructorType === 'fulltime' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                        >
+                                            Full-Time
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">2. Course Modality</label>
                                     <div className="grid grid-cols-2 gap-4 max-w-md">
                                         <button 
                                             onClick={() => setModality('online')}
@@ -391,7 +435,7 @@
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">2. Course Credit Hours</label>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">3. Course Credit Hours</label>
                                     <div className="flex gap-2 flex-wrap">
                                         {[1, 2, 3, 4, 5, 6].map(num => (
                                             <button
@@ -406,7 +450,7 @@
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">3. Term Length</label>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">4. Term Length</label>
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                         <button 
                                             onClick={() => setTermLength(16)}
@@ -446,7 +490,7 @@
                             <div className="bg-slate-50 rounded-xl border border-gray-200 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
                                 <div>
                                     <h3 className="text-xl font-bold text-gray-800">Required Virtual Office Hours</h3>
-                                    <p className="text-gray-500 text-sm mt-1">Based on a {credits}-credit {modality === 'online' ? 'fully online' : 'hybrid'} course over {termLength} weeks.</p>
+                                    <p className="text-gray-500 text-sm mt-1">Based on a {credits}-credit {modality === 'online' ? 'fully online' : 'hybrid'} course taught by {instructorType === 'adjunct' ? 'an adjunct' : 'a full-time'} instructor over {termLength} weeks.</p>
                                 </div>
                                 <div className="flex items-center gap-2 text-primary">
                                     <IconClock />
@@ -456,7 +500,7 @@
                             </div>
                             
                             <div className="mt-4 text-xs text-gray-400 text-center">
-                                *Note: Values are calculated based on standard 16-week base multipliers scaled for term length. Verify with your department's specific guidelines.
+                                *Note: Based on official Faculty Office Hour Standards (Adjunct: 1 hr per 3-credit course; Full-time: 2 hrs per 3-credit course). Values scale inversely for shorter terms. Hybrid requirement assumes 50% of the fully online virtual requirement.
                             </div>
 
                         </div>
