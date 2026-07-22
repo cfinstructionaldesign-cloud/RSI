@@ -90,7 +90,7 @@
                                 onClick={() => setActiveTab('calculator')}
                                 className={`px-6 py-4 font-semibold whitespace-nowrap transition-colors border-b-4 ${activeTab === 'calculator' ? 'border-secondary text-primary' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`}
                             >
-                                4. Office Hours Calculator
+                                4. RSI Section 2 Calculator
                             </button>
                         </div>
                     </div>
@@ -384,45 +384,117 @@
         };
 
         const CalculatorSection = () => {
-            const [instructorType, setInstructorType] = useState('adjunct');
-            const [modality, setModality] = useState('online');
+            const [hasInPerson, setHasInPerson] = useState(true);
             const [credits, setCredits] = useState(3);
             const [termLength, setTermLength] = useState(16);
+            
+            // Dynamic In-Person Sessions Table State
+            const [sessions, setSessions] = useState([
+                { id: 1, purpose: 'Class Meetings', duration: 1.25, count: 16 }
+            ]);
 
-            // --- FORMULAS ---
-            // Based on CF "Faculty Office Hour Standards and Requirements"
-            // Full-time: 2 virtual office hours per week for a 3-credit online course (2/3 per credit).
-            // Adjunct: 1 virtual office hour per week for a 3-credit online course (1/3 per credit).
-            const multipliers = {
-                adjunct: {
-                    online: 1 / 3,   
-                    hybrid: 0.5 / 3  // Assuming hybrid is half the virtual requirement of online
-                },
-                fulltime: {
-                    online: 2 / 3,   
-                    hybrid: 1 / 3    // Assuming hybrid is half the virtual requirement of online
-                }
+            const [showSettings, setShowSettings] = useState(false);
+            const [hoursPerCredit, setHoursPerCredit] = useState(16); // CF uses 16 hours per credit
+
+            // Session Handlers
+            const addSession = () => {
+                setSessions([...sessions, { id: Date.now(), purpose: '', duration: 0, count: 0 }]);
             };
+
+            const updateSession = (id, field, value) => {
+                setSessions(sessions.map(s => s.id === id ? { ...s, [field]: value } : s));
+            };
+
+            const removeSession = (id) => {
+                setSessions(sessions.filter(s => s.id !== id));
+            };
+
+            // --- CALCULATIONS (Based on Section 2 Worksheet) ---
+            const totalCourseHours = credits * hoursPerCredit;
             
-            // Calculate base hours for a 16-week term based on selections
-            let baseHours = modality === 'online' 
-                ? credits * multipliers[instructorType].online 
-                : credits * multipliers[instructorType].hybrid;
+            const totalInPersonHours = hasInPerson 
+                ? sessions.reduce((sum, s) => sum + (Number(s.duration || 0) * Number(s.count || 0)), 0) 
+                : 0;
+                
+            const totalOnlineHours = Math.max(0, totalCourseHours - totalInPersonHours);
             
-            // Adjust for condensed terms (shorter term = more hours per week)
-            let calculatedHours = baseHours * (16 / termLength);
-            
-            // Format to max 2 decimal places to keep it clean (e.g., 1.33 or 2.67)
-            const formattedHours = calculatedHours % 1 === 0 ? calculatedHours : calculatedHours.toFixed(2).replace(/\.?0+$/, '');
+            // Percentages
+            const percentageSeparated = totalCourseHours > 0 ? (totalOnlineHours / totalCourseHours) * 100 : 0;
+            const percentageDirectInstruction = totalCourseHours > 0 ? (totalInPersonHours / totalCourseHours) * 100 : 0;
+            const hoursPerWeek = totalOnlineHours / termLength;
+
+            // Format numbers
+            const formatNum = (num) => Number(num.toFixed(4));
+            const formatPercent = (num) => Number(num.toFixed(2));
+
+            // Determine Modality Status based on Florida Statute / CF Guidelines
+            let derivedModality = "Face-to-Face";
+            let modalityColor = "text-gray-600 bg-gray-100 border-gray-200";
+            if (percentageSeparated >= 80) {
+                derivedModality = "Fully Online";
+                modalityColor = "text-green-800 bg-green-50 border-green-200";
+            } else if (percentageSeparated >= 30) {
+                derivedModality = "Hybrid";
+                modalityColor = "text-amber-800 bg-amber-50 border-amber-200";
+            }
 
             return (
                 <div className="fade-in max-w-4xl mx-auto">
-                    <div className="text-center mb-8">
+                    <div className="text-center mb-6 relative">
                         <h2 className="text-3xl font-bold text-gray-800 flex items-center justify-center gap-3">
-                            <IconCalculator /> Office Hours Calculator
+                            <IconCalculator /> RSI Section 2 Calculator
                         </h2>
-                        <p className="text-gray-500 mt-2">Calculate the required virtual office hours for your course based on status, modality, credits, and term length.</p>
+                        <p className="text-gray-500 mt-2">Determine your official modality percentage and required weekly online interaction hours for your RSI worksheet.</p>
+                        
+                        <button 
+                            onClick={() => setShowSettings(!showSettings)}
+                            className="absolute top-0 right-0 text-gray-400 hover:text-primary transition-colors flex items-center gap-1 text-sm font-semibold"
+                            title="Edit Base Formula"
+                        >
+                            ⚙️ Admin Settings
+                        </button>
                     </div>
+
+                    {/* Section 2 Guidance Block */}
+                    <div className="bg-blue-50 border-l-4 border-primary p-6 rounded-r-xl mb-8 shadow-sm">
+                        <h3 className="font-bold text-primary text-lg mb-3 flex items-center gap-2">
+                            <IconLightbulb /> Understanding Section 2: Separated from the Instructor
+                        </h3>
+                        <div className="text-gray-700 text-sm leading-relaxed space-y-4 mb-6">
+                            <p>
+                                Section 2 of the RSI Worksheet applies <em>only</em> to hybrid courses or online asynchronous courses that have in-person testing. If your course is completely online, type "N/A" into the first cell of the table, and move to Section 3.
+                            </p>
+                            <p>
+                                These time frames can be very confusing, especially in cases where a course is not offered at CF in a fully face-to-face (F2F) format. To make this easier, this interactive calculator helps you make the calculations based on the total hours of instruction for a course of the same number of credit hours if it were held F2F.
+                            </p>
+                        </div>
+                        
+                        <div className="grid md:grid-cols-3 gap-4">
+                            <div className="bg-white p-4 rounded-lg border border-blue-100 shadow-sm text-sm">
+                                <span className="font-bold text-green-700 text-base">Fully Online</span>
+                                <p className="text-gray-600 mt-1">Florida Statute defines an online course as one in which at least <strong>80%</strong> of direct instruction takes place with the faculty member and student separated by time or place.</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-lg border border-blue-100 shadow-sm text-sm">
+                                <span className="font-bold text-amber-700 text-base">Hybrid</span>
+                                <p className="text-gray-600 mt-1">CF categorizes courses between <strong>30% and 79%</strong> online as "hybrid."</p>
+                            </div>
+                            <div className="bg-white p-4 rounded-lg border border-blue-100 shadow-sm text-sm">
+                                <span className="font-bold text-gray-700 text-base">Distance Learning</span>
+                                <p className="text-gray-600 mt-1">SACSCOC defines a distance learning course as one in which at least <strong>50%</strong> of the course is at a distance.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {showSettings && (
+                        <div className="bg-slate-800 text-white p-6 rounded-xl mb-8 fade-in shadow-inner">
+                            <h3 className="font-bold text-lg mb-2 text-amber-400">Admin Settings: Base Contact Hours</h3>
+                            <p className="text-sm text-slate-300 mb-4">Set the standard number of contact hours required per credit. (CF standard is 16 hours per 1 credit).</p>
+                            <div className="max-w-xs">
+                                <label className="block text-xs uppercase text-slate-400 mb-1">Contact Hours per Credit</label>
+                                <input type="number" step="1" value={hoursPerCredit} onChange={(e) => setHoursPerCredit(parseFloat(e.target.value) || 0)} className="w-full p-2 rounded bg-slate-700 text-white border border-slate-600 focus:border-secondary outline-none" />
+                            </div>
+                        </div>
+                    )}
 
                     <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
                         <div className="p-8">
@@ -430,43 +502,26 @@
                             {/* Inputs */}
                             <div className="space-y-8">
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">1. Instructor Status</label>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">1. Does your course have in-person sessions?</label>
+                                    <p className="text-sm text-gray-500 mb-3">If your course does not have in-person sessions, select "No (100% Online)".</p>
                                     <div className="grid grid-cols-2 gap-4 max-w-md">
                                         <button 
-                                            onClick={() => setInstructorType('adjunct')}
-                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${instructorType === 'adjunct' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                            onClick={() => setHasInPerson(false)}
+                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${!hasInPerson ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
                                         >
-                                            Adjunct
+                                            No (100% Online)
                                         </button>
                                         <button 
-                                            onClick={() => setInstructorType('fulltime')}
-                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${instructorType === 'fulltime' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
+                                            onClick={() => setHasInPerson(true)}
+                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${hasInPerson ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
                                         >
-                                            Full-Time
+                                            Yes (Meetings/Testing)
                                         </button>
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">2. Course Modality</label>
-                                    <div className="grid grid-cols-2 gap-4 max-w-md">
-                                        <button 
-                                            onClick={() => setModality('online')}
-                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${modality === 'online' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
-                                        >
-                                            Fully Online
-                                        </button>
-                                        <button 
-                                            onClick={() => setModality('hybrid')}
-                                            className={`py-3 px-4 rounded-xl border-2 font-semibold transition-colors flex items-center justify-center gap-2 ${modality === 'hybrid' ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
-                                        >
-                                            Hybrid
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">3. Course Credit Hours</label>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">2. Credit Hours of Course</label>
                                     <div className="flex gap-2 flex-wrap">
                                         {[1, 2, 3, 4, 5, 6].map(num => (
                                             <button
@@ -481,59 +536,132 @@
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">4. Term Length</label>
+                                    <label className="block text-sm font-bold text-gray-700 uppercase tracking-wider mb-3">3. Number of Weeks in Term</label>
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                         <button 
                                             onClick={() => setTermLength(16)}
                                             className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 16 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
                                         >
                                             <span className="font-bold text-lg">16-Week</span>
-                                            <span className="text-xs font-medium opacity-75">Spring/Fall Full</span>
                                         </button>
                                         <button 
                                             onClick={() => setTermLength(12)}
                                             className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 12 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
                                         >
                                             <span className="font-bold text-lg">12-Week</span>
-                                            <span className="text-xs font-medium opacity-75">Summer Full</span>
                                         </button>
                                         <button 
                                             onClick={() => setTermLength(8)}
                                             className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 8 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
                                         >
                                             <span className="font-bold text-lg">8-Week</span>
-                                            <span className="text-xs font-medium opacity-75">Spring/Fall Mini</span>
                                         </button>
                                         <button 
                                             onClick={() => setTermLength(6)}
                                             className={`py-3 px-4 rounded-xl border-2 transition-colors flex flex-col items-center justify-center gap-1 ${termLength === 6 ? 'border-primary bg-blue-50 text-primary' : 'border-gray-200 text-gray-500 hover:border-gray-300'}`}
                                         >
                                             <span className="font-bold text-lg">6-Week</span>
-                                            <span className="text-xs font-medium opacity-75">Summer Mini</span>
                                         </button>
                                     </div>
                                 </div>
+
+                                {hasInPerson && (
+                                    <div className="bg-blue-50 p-6 rounded-xl border border-blue-100 fade-in overflow-x-auto">
+                                        <label className="block text-sm font-bold text-primary uppercase tracking-wider mb-2">4. In-Person Sessions</label>
+                                        <p className="text-sm text-gray-600 mb-4">Please list any in-person sessions. Use decimals for duration (e.g., 1.25 for 1 hour 15 mins).</p>
+                                        
+                                        <table className="w-full text-left border-collapse min-w-[500px]">
+                                            <thead>
+                                                <tr className="border-b-2 border-blue-200">
+                                                    <th className="pb-2 text-sm font-bold text-gray-700 w-2/5">Purpose</th>
+                                                    <th className="pb-2 text-sm font-bold text-gray-700">Duration (hrs)</th>
+                                                    <th className="pb-2 text-sm font-bold text-gray-700"># of Meetings</th>
+                                                    <th className="pb-2 text-sm font-bold text-gray-700 text-right">Totals</th>
+                                                    <th className="w-8"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {sessions.map((session, index) => (
+                                                    <tr key={session.id} className="border-b border-blue-100">
+                                                        <td className="py-2 pr-2">
+                                                            <input type="text" value={session.purpose} onChange={(e) => updateSession(session.id, 'purpose', e.target.value)} className="w-full p-2 rounded border border-blue-200 focus:border-secondary outline-none" placeholder="e.g. Class Meetings, Lab" />
+                                                        </td>
+                                                        <td className="py-2 pr-2">
+                                                            <input type="number" step="0.25" value={session.duration} onChange={(e) => updateSession(session.id, 'duration', e.target.value)} className="w-full p-2 rounded border border-blue-200 focus:border-secondary outline-none" />
+                                                        </td>
+                                                        <td className="py-2 pr-2">
+                                                            <input type="number" step="1" value={session.count} onChange={(e) => updateSession(session.id, 'count', e.target.value)} className="w-full p-2 rounded border border-blue-200 focus:border-secondary outline-none" />
+                                                        </td>
+                                                        <td className="py-2 text-right font-semibold text-gray-700">
+                                                            {formatNum(Number(session.duration || 0) * Number(session.count || 0))}
+                                                        </td>
+                                                        <td className="py-2 pl-2 text-right">
+                                                            {sessions.length > 1 && (
+                                                                <button onClick={() => removeSession(session.id)} className="text-red-400 hover:text-red-600 font-bold text-xl" title="Remove row">×</button>
+                                                            )}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                        <button onClick={addSession} className="mt-4 text-sm font-bold text-secondary hover:text-primary transition-colors flex items-center gap-1 bg-white px-3 py-1.5 rounded border border-blue-200 shadow-sm">
+                                            + Add Another Session
+                                        </button>
+                                    </div>
+                                )}
                             </div>
 
                             <hr className="my-8 border-gray-100" />
 
-                            {/* Result */}
-                            <div className="bg-slate-50 rounded-xl border border-gray-200 p-6 flex flex-col md:flex-row items-center justify-between gap-6">
-                                <div>
-                                    <h3 className="text-xl font-bold text-gray-800">Required Virtual Office Hours</h3>
-                                    <p className="text-gray-500 text-sm mt-1">Based on a {credits}-credit {modality === 'online' ? 'fully online' : 'hybrid'} course taught by {instructorType === 'adjunct' ? 'an adjunct' : 'a full-time'} instructor over {termLength} weeks.</p>
+                            {/* Calculations Output matching requested labels */}
+                            <div className="bg-white rounded-xl border-2 border-gray-800 shadow-lg overflow-hidden mb-4 max-w-3xl mx-auto">
+                                <div className="bg-gray-100 border-b-2 border-gray-800 p-3 text-center">
+                                    <h3 className="font-bold text-gray-800 uppercase tracking-wider flex items-center justify-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="16" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                        Official Calculation Results
+                                    </h3>
                                 </div>
-                                <div className="flex items-center gap-2 text-primary">
-                                    <IconClock />
-                                    <span className="text-5xl font-black">{formattedHours}</span>
-                                    <span className="text-xl font-bold mt-2">hrs/week</span>
+                                
+                                <div className="p-4 border-b border-gray-200 flex justify-between items-center hover:bg-gray-50 transition-colors bg-slate-50">
+                                    <span className="font-semibold text-gray-700">Credit Hours of Course =</span>
+                                    <span className="text-xl font-bold text-primary">{credits}</span>
                                 </div>
-                            </div>
-                            
-                            <div className="mt-4 text-xs text-gray-400 text-center">
-                                *Note: Based on official Faculty Office Hour Standards (Adjunct: 1 hr per 3-credit course; Full-time: 2 hrs per 3-credit course). Values scale inversely for shorter terms. Hybrid requirement assumes 50% of the fully online virtual requirement.
-                            </div>
+                                
+                                <div className="p-4 border-b border-gray-200 flex justify-between items-center hover:bg-gray-50 transition-colors">
+                                    <span className="font-semibold text-gray-700">Total # of hours in-person instruction =</span>
+                                    <span className="text-lg font-bold text-amber-600">{formatNum(totalInPersonHours)}</span>
+                                </div>
 
+                                <div className="p-4 border-b border-gray-200 flex justify-between items-center hover:bg-gray-50 transition-colors">
+                                    <span className="font-semibold text-gray-700">% of direct instruction =</span>
+                                    <span className="text-lg font-bold text-gray-900">{formatPercent(percentageDirectInstruction)}%</span>
+                                </div>
+
+                                <div className="p-4 border-b border-gray-200 flex justify-between items-center hover:bg-gray-50 transition-colors">
+                                    <span className="font-semibold text-gray-700">Total # of hours of <em>all</em> instruction =</span>
+                                    <span className="text-lg font-bold text-gray-900">{formatNum(totalCourseHours)}</span>
+                                </div>
+
+                                <div className="p-4 border-b border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-2 bg-blue-50/40 hover:bg-blue-50/70 transition-colors">
+                                    <span className="font-semibold text-gray-700 flex items-center gap-2 flex-wrap">
+                                        % of instruction separated from students =
+                                        <span className={`text-xs px-2 py-0.5 rounded-full font-bold border ${modalityColor}`}>
+                                            {derivedModality}
+                                        </span>
+                                    </span>
+                                    <span className={`text-2xl font-black ${percentageSeparated >= 30 ? 'text-primary' : 'text-red-600'}`}>
+                                        {formatPercent(percentageSeparated)}%
+                                    </span>
+                                </div>
+
+                                <div className="p-5 bg-gray-800 text-white flex flex-col md:flex-row justify-between items-center gap-4">
+                                    <span className="font-bold text-lg text-center md:text-left">Hours per week of required online interaction:</span>
+                                    <span className="text-4xl font-black text-amber-400 flex items-center gap-3">
+                                        <IconClock />
+                                        {formatNum(hoursPerWeek)}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
